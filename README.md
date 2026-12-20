@@ -231,8 +231,13 @@ for:
 - **Also Add to Dropover Shelf** — shown when Dropover is installed. When on,
   every capture also goes into a Dropover shelf after the paste.
 - **Settings…** — the normal entry point for choosing any app and configuring
-  paste format, destination auto-open, focus return, and built-in shortcuts.
+  paste format, destination auto-open, focus return, scrolling-capture OCR,
+  interface language, iPhone photo quality, and built-in shortcuts.
 - **Open Screenshot Folder** — opens the folder AIShot currently saves into.
+- **Change Screenshot Folder…** — opens the same folder chooser as
+  `--choose-dir` and saves the choice as AIShot's own folder.
+- **Check for Updates…** — checks for a new version now
+  ([Automatic updates](#automatic-updates)).
 - **Quit AIShot** — stops the menu host for this session. The LaunchAgent
   starts it again after the next login.
 

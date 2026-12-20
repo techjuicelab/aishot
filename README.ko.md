@@ -206,8 +206,12 @@ defaults write space.techjuicelab.aishot scrollMaxFrames -int 120   # 기본 60
 - **Dropover shelf에도 넣기** — Dropover가 설치돼 있을 때만 보인다. 켜면 붙여넣기에
   더해 캡처 파일을 Dropover shelf에도 담는다.
 - **Settings…** — 어떤 앱이든 목적지로 고르고 붙여넣기 형식, 목적지 자동 실행,
-  포커스 복귀와 앱 자체 단축키를 설정하는 기본 진입점.
+  포커스 복귀, 스크롤 캡처 OCR, 표시 언어, iPhone 사진 화질과 앱 자체 단축키를
+  설정하는 기본 진입점.
 - **Open Screenshot Folder** — 현재 AIShot 저장 폴더 열기.
+- **저장 폴더 변경…** — `--choose-dir`와 같은 폴더 선택창을 열어 고른 폴더를
+  AIShot 전용 저장 폴더로 저장.
+- **업데이트 확인…** — 새 버전을 바로 확인 ([자동 업데이트](#자동-업데이트)).
 - **Quit AIShot** — 이번 세션의 메뉴 호스트 종료. 다음 로그인 때 LaunchAgent가
   다시 시작한다.
 
