@@ -171,7 +171,7 @@ defaults write space.techjuicelab.aishot scrollNotify -bool false   # 소리·�
 |---|---|
 | `off` (기본) | 문자 인식을 하지 않는다. 가장 빠르다 |
 | `sidecar` | 이미지만 붙여넣고, 텍스트는 PNG 옆에 같은 이름의 `.txt`로 저장 |
-| `doublePaste` | 이미지를 붙여넣은 뒤 클립보드를 텍스트로 바꿔 한 번 더 붙여넣는다 |
+| `doublePaste` | 이미지를 붙여넣은 뒤 클립보드를 텍스트로 바꿔 한 번 더 붙여넣는다. 그 사이에 새로 복사하면 두 번째 붙여넣기가 중단된다. 이미지 옆 .txt 파일에서 텍스트를 복사할 수 있다. |
 | `textOnly` | 텍스트만 붙여넣는다 |
 | `auto` | 세로 8000px이 넘으면 텍스트만, 그보다 짧으면 이미지와 텍스트 둘 다 |
 

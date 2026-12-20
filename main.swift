@@ -2405,6 +2405,7 @@ let deliveryPath = photoPastePath ?? savePath
 //   scrollFollowUpText   — pasted as a second ⌘V after the image (doublePaste)
 var scrollClipboardText: String?
 var scrollFollowUpText: String?
+var scrollTextSaved = false
 /// A bounded copy of the capture for the clipboard, when the full-resolution one
 /// is too large to hand another app. The saved PNG is always the full one.
 var scrollClipboardImagePath: String?
@@ -2589,8 +2590,13 @@ if scrollMode {
                 // The text always lands next to the PNG, whatever the delivery
                 // mode: the file is the durable copy, the clipboard is transient.
                 let textPath = (savePath as NSString).deletingPathExtension + ".txt"
-                try? text.write(toFile: textPath, atomically: true, encoding: .utf8)
-                log("ocr: \(text.count) chars → \(textPath)")
+                do {
+                    try text.write(toFile: textPath, atomically: true, encoding: .utf8)
+                    scrollTextSaved = true
+                    log("ocr: \(text.count) chars → \(textPath)")
+                } catch {
+                    log("could not save the OCR text beside the image")
+                }
 
                 // Claude keeps image input under 2576 px on the long edge; past
                 // roughly three times that, body text has shrunk below
@@ -2864,7 +2870,7 @@ func copyCaptureToPasteboard() -> Int {
 /// Second ⌘V of a doublePaste scrolling capture: the image is already in the
 /// destination's composer; swap the clipboard to the recognized text and paste
 /// again so the content arrives readable next to the layout.
-func pasteFollowUpText(_ text: String, into dest: NSRunningApplication) {
+func pasteFollowUpText(_ text: String, into dest: NSRunningApplication, imageGeneration: Int) {
     // Let the destination finish ingesting the image paste before the clipboard
     // changes under it. Reading the pasteboard is asynchronous in Electron apps
     // like Claude, and swapping too early turns the *first* paste into text —
@@ -2875,14 +2881,27 @@ func pasteFollowUpText(_ text: String, into dest: NSRunningApplication) {
         .flatMap { $0 } ?? 0) / 1_000_000
     let settle = min(3.0, 0.7 + megabytes * 0.04)
     log(String(format: "waiting %.1fs for the image paste to land before the text", settle))
-    usleep(useconds_t(settle * 1_000_000))
-    pb.clearContents()
-    pb.setString(text, forType: .string)
-    usleep(120_000)
-    if postPasteShortcut(to: dest) {
-        log("pasted ocr text after the image (doublePaste)")
-    } else {
+    let outcome = FollowUpPaste.send(
+        imageGeneration: imageGeneration, generation: { pb.changeCount },
+        waitForImage: { usleep(useconds_t(settle * 1_000_000)) },
+        writeText: {
+            let owner = pb.clearContents()
+            return pb.setString(text, forType: .string) ? owner : nil
+        },
+        waitForText: { usleep(120_000) },
+        paste: { postPasteShortcut(to: dest) })
+    switch outcome {
+    case .sent:
+        log("sent ocr text after the image (doublePaste)")
+    case .destinationUnavailable:
         log("could not deliver the ocr text paste — it stays on the clipboard")
+    case .clipboardChanged, .writeFailed:
+        log("skipped follow-up paste: \(outcome)")
+        showHUD(scrollTextSaved
+            ? t("자동 붙여넣기를 멈췄어요. 이미지 옆 .txt 파일에서 텍스트를 복사하세요.",
+                "Auto-paste stopped. Copy the text from the .txt next to the image.")
+            : t("텍스트를 붙여넣거나 저장하지 못했습니다. 캡처 이미지는 저장했습니다.",
+                "Could not paste or save the text. The captured image is saved."))
     }
 }
 
@@ -3031,7 +3050,7 @@ if destinationIsFrontmost {
 // destination is a terminal that got the file path, and the sidecar .txt sits
 // next to the PNG for anything that wants the text.
 if let followUp = scrollFollowUpText, pasteMode == "image" {
-    pasteFollowUpText(followUp, into: dest)
+    pasteFollowUpText(followUp, into: dest, imageGeneration: captureChangeCount)
 }
 
 // pasteSubmit: hand the path to the CLI agent on the prompt line. Gated on a

@@ -188,7 +188,7 @@ no network and no API key.
 |---|---|
 | `off` (default) | no recognition; fastest |
 | `sidecar` | paste the image only; write the text to a `.txt` beside the PNG |
-| `doublePaste` | paste the image, swap the clipboard to the text, paste again |
+| `doublePaste` | paste the image, swap the clipboard to the text, paste again. If the clipboard changes in between, the second paste stops. Copy the text from the .txt beside the image. |
 | `textOnly` | paste the text only |
 | `auto` | both while the image stays legible, text alone past 8000 px tall |
 
